@@ -14,7 +14,7 @@ The database schema needs network ACL access to an SMTP relay that accepts conne
 
 ## How to use
 
-Call PKG_EMAIL.SEND_MAIL with sender, recipient, subject, and body. Separate multiple addresses in vTO with commas. The default body type is text/html and the default charset is UTF-8. Set vMESSAGE_CONTENT_TYPE to text/plain for plain text. Use CRLF for line breaks and split long lines in the body. The optional tATTACH collection holds filenames, content types, and BLOB data.
+Call PKG_EMAIL.SEND_MAIL with sender, recipient, subject, and body. Separate multiple addresses in vTO with commas. The default body type is text/html and the default charset is UTF-8. Set vMESSAGE_CONTENT_TYPE to text/plain for plain text. For body lines longer than 1000 characters, insert a line break using UTL_TCP.CRLF at least every 1000 characters. The optional tATTACH collection holds filenames, content types, and BLOB data.
 
 ## Examples
 
