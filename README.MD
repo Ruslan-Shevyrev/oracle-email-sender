@@ -1,64 +1,30 @@
-# Send-Email-CLOB
+# Oracle Email
 
-Sending an email with the **CLOB** Message Body.
+[Читать на русском](README.ru.md)
 
-```
-PROCEDURE SEND_MAIL(vTO            IN VARCHAR2,
-                    vFROM          IN VARCHAR2,
-                    vSUBJECT       IN VARCHAR2,
-                    cMSG           IN clob,
-                    vMESSAGE_CHARSET       IN varchar2 DEFAULT vCHARSET,
-                    vMESSAGE_CONTENT_TYPE  IN VARCHAR2 DEFAULT vCONTENT_TYPE,
-                    vTARGET_SMTP_HOST     IN VARCHAR2 DEFAULT vSMTP_HOST,
-                    nTARGET_SMTP_PORT     IN NUMBER DEFAULT nSMTP_PORT,
-                    tATTACH        IN attachments DEFAULT NULL);
-```
+The PKG_EMAIL PL/SQL package sends email from Oracle Database via SMTP. It supports HTML or plain-text CLOB bodies, multiple recipients, and BLOB attachments.
 
-:one: **vTO** - myltiple emails separate by ***comma*** **(,)**
+## Install
 
-**Example:**
-```
-test1@mail.com,test2@mail.com
-```
+Connect in SQL*Plus or SQLcl as the package owner and run this from the repository root.
 
-:two: **cMSG** - you need to make sure that every 1000 characters you add **chr(10)||chr(13)** or **UTL_TCP.crlf**\
-:warning: It's very important if you use multiple language in your ***message body***.
+    @install.sql
 
-:three: **vMESSAGE_CHARSET** - IANA charset name for the message body, such as 'utf-8' (default) or 'windows-1251'. The subject uses UTF-8 MIME encoding.
+The database schema needs network ACL access to an SMTP relay that accepts connections without SMTP authentication or STARTTLS.
 
-:four: **vMESSAGE_CONTENT_TYPE** - default **'text/html'**
+## How to use
 
-:five: **tATTACH** - Nested Table:
+Call PKG_EMAIL.SEND_MAIL with sender, recipient, subject, and body. Separate multiple addresses in vTO with commas. The default body type is text/html and the default charset is UTF-8. Set vMESSAGE_CONTENT_TYPE to text/plain for plain text. Use CRLF for line breaks and split long lines in the body. The optional tATTACH collection holds filenames, content types, and BLOB data.
 
-```
-TYPE attach_info IS RECORD (vATTACH_NAME     VARCHAR2(40),
-                            vDATA_TYPE       VARCHAR2(40) DEFAULT 'text/plain',
-                            bATTACH_CONTENT  BLOB);
-```
+## Examples
 
-**Example:**
-```
-DECLARE
-    attachments PKG_EMAIL.attachments:=PKG_EMAIL.attachments();
-BEGIN
-    attachments.extend(1);
-    attachments(attachments.LAST).vATTACH_NAME:='Test1.txt';
-    attachments(attachments.LAST).bATTACH_CONTENT:=/*PKG_TOOL.clob2blob('Test Message 1'); -- convert to clob to blob*/
-    attachments.extend(1);
-    attachments(attachments.LAST).vATTACH_NAME:='Test2.txt';
-    attachments(attachments.LAST).bATTACH_CONTENT:=/*PKG_TOOL.clob2blob('Test Message 2'); -- convert to clob to blob*/
+Replace the example addresses and SMTP host before running either script.
 
-    DBADMINDATA.PKG_EMAIL.SEND_MAIL(vTO        =>'test_to@test.com',
-                                    vFROM      =>'test_from@test.com',
-                                    vSUBJECT   =>'test',
-                                    cMSG       =>'test',
-                                    tATTACH    =>attachments);
-END;
-```
+- [Send an HTML email](examples/EMAIL_EXAMPLE.sql)
+- [Send an HTML email with a text attachment](examples/EMAIL_ATTACHMENT_EXAMPLE.sql)
 
-<table>
-	<tr>
-		<td valign="center" width="49%"><img src="https://github.com/Ruslan-Shevyrev/Ruslan-Shevyrev/blob/main/logoRS/logo_mini.gif" title="logo"></td>
-		<td valign="center" width="49%"><img src="https://github.com/Ruslan-Shevyrev/Ruslan-Shevyrev/blob/main/logoRS/logoRS_FULL.png" title="RuslanShevyrev"></td>
-	</tr>
-</table>
+## Author
+
+<a href="https://github.com/Ruslan-Shevyrev">
+	<img src="https://github.com/Ruslan-Shevyrev/ruslan-shevyrev/blob/main/logo/ruslan-shevyrev-logo-signature-transparent.svg" width="260" alt="Ruslan Shevyrev on GitHub">
+</a>
