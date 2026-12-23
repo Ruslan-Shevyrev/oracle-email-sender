@@ -24,7 +24,7 @@ test1@mail.com,test2@mail.com
 :two: **cMSG** - you need to make sure that every 1000 characters you add **chr(10)||chr(13)** or **UTL_TCP.crlf**\
 :warning: It's very important if you use multiple language in your ***message body***.
 
-:three: **vMESSAGE_CHARSET** - default **'utf-8'**
+:three: **vMESSAGE_CHARSET** - IANA charset name for the message body, such as 'utf-8' (default) or 'windows-1251'. The subject uses UTF-8 MIME encoding.
 
 :four: **vMESSAGE_CONTENT_TYPE** - default **'text/html'**
 
